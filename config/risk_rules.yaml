@@ -1,0 +1,66 @@
+version: "1.0"
+name: 驾驶疲劳风险判级规则
+description: >
+  判级的唯一事实源：阈值、上下文修正、冷却、超时策略全部在此表；代码只解释表，
+  不写死 if-else 判级。评测/测试修改本表即可覆盖边界。
+windows:
+  # 窗口参数（秒）；PERCLOS/哈欠均为时间戳滑窗，不假设帧率
+  perclos_short_s: 30
+  perclos_long_s: 60
+  yawn_window_s: 60
+thresholds:
+  high:
+    perclos30s: 0.50
+    closedDurationMs: 3000
+  medium:
+    perclos30s: 0.30
+    yawnCount60s: 3
+    perclos60s: 0.15
+  low: {}  # 未命中 high/medium 即 low
+context_adjust:
+  # 条件字段由 rules_engine 通用解释：roadType/localHourIn/continuousDriveMinBelow/speedKphBelow
+  highway_night:
+    description: 高速夜间（22:00-次日05:00）阈值收紧
+    when:
+      roadType: highway
+      localHourIn: [22, 5]
+    effects:
+      perclos_scale: 0.85
+  newly_on_highway:
+    description: 连续驾驶不足 30 分钟阈值放宽
+    when:
+      continuousDriveMinBelow: 30
+    effects:
+      perclos_scale: 1.10
+  urban_low_speed:
+    description: 市区低速（<30km/h）降一档；分心时反而不降并提级
+    when:
+      roadType: urban
+      speedKphBelow: 30
+    effects:
+      downgrade_one_level: true
+      upgrade_on_distraction: true
+distraction:
+  # 低头分心：pitch 超过阈值视为视线向下；只标记，不计入疲劳高分
+  pitchDeg: 25.0
+  description: 头部 pitch 向下超过 25° 视为分心（无虹膜跟踪时的代理量）
+scoring:
+  # riskScore = Σ weight_i * clamp(feature_i / normalizer_i, 0, 1)，权重与归一化基准都进表
+  weights:
+    perclos30s: 40
+    perclos60s: 20
+    closedDurationMs: 25
+    yawnCount60s: 15
+  normalizers:
+    perclos30s: 0.50
+    perclos60s: 0.15
+    closedDurationMs: 3000
+    yawnCount60s: 3
+cooldown:
+  same_vin_risk_minutes: 5
+  description: 同 vin + 同风险等级 5 分钟内只推送一次；事件仍落库，处置 suppressed=true
+timeout:
+  await_seconds: 30
+  escalate_only_once: true
+  description: WAITING 超时由 APScheduler 每 5s 扫描，升级一次（notify_count=1）
+

@@ -1,0 +1,16 @@
+{
+  "dataset": "demo-static",
+  "note": "演示用静态服务区数据，距离为数据集字段（相对当前位置的演示值），未接入实时定位与导航。",
+  "areas": [
+    {"id": "SA-001", "name": "梅村服务区", "road": "G2 京沪高速", "direction": "上海方向", "distance_km": 6.5, "facilities": ["加油", "充电", "餐饮", "卫生间", "停车"], "open24h": true},
+    {"id": "SA-002", "name": "阳澄湖服务区", "road": "G2 京沪高速", "direction": "上海方向", "distance_km": 12.0, "facilities": ["加油", "餐饮", "卫生间"], "open24h": true},
+    {"id": "SA-003", "name": "无锡东停车区", "road": "G42 沪蓉高速", "direction": "南京方向", "distance_km": 18.2, "facilities": ["卫生间", "停车"], "open24h": false},
+    {"id": "SA-004", "name": "芳茂山服务区", "road": "G42 沪蓉高速", "direction": "南京方向", "distance_km": 25.4, "facilities": ["加油", "充电", "餐饮", "卫生间", "停车"], "open24h": true},
+    {"id": "SA-005", "name": "仙人山服务区", "road": "G25 长深高速", "direction": "杭州方向", "distance_km": 31.0, "facilities": ["加油", "餐饮", "卫生间"], "open24h": true},
+    {"id": "SA-006", "name": "湖州服务区", "road": "G50 沪渝高速", "direction": "湖州方向", "distance_km": 42.5, "facilities": ["加油", "充电", "卫生间", "停车"], "open24h": true},
+    {"id": "SA-007", "name": "嘉兴服务区", "road": "G60 沪昆高速", "direction": "杭州方向", "distance_km": 55.1, "facilities": ["加油", "餐饮", "卫生间"], "open24h": true},
+    {"id": "SA-008", "name": "长安服务区", "road": "G60 沪昆高速", "direction": "杭州方向", "distance_km": 68.3, "facilities": ["加油", "充电", "餐饮", "卫生间"], "open24h": false},
+    {"id": "SA-009", "name": "嵩山停车区", "road": "S26 沪常高速", "direction": "常州方向", "distance_km": 9.8, "facilities": ["卫生间", "停车"], "open24h": false},
+    {"id": "SA-010", "name": "澄湖服务区", "road": "S26 沪常高速", "direction": "常州方向", "distance_km": 16.4, "facilities": ["加油", "充电", "餐饮", "卫生间", "停车"], "open24h": true}
+  ]
+}

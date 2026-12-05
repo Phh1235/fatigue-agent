@@ -1,0 +1,167 @@
+{
+  "version": "1.0",
+  "tools": [
+    {
+      "name": "query_trip_context",
+      "description": "查询某次行程/某辆车最近的事件与上下文（风险次数、最近特征、导航与路况信息）。",
+      "usage": "需要回答「这趟/最近/当前风险怎么样、最近有没有疲劳事件」等实时数据问题时调用；只读。",
+      "notUsage": "不要用于回答疲劳原理、法规、休息建议等知识问题；不要编造 GPS/导航信息（演示数据无实时定位）。",
+      "readOnly": true,
+      "idempotent": true,
+      "allowedBranches": ["silent", "advise_rest", "escalate"],
+      "requires": ["trip_id 或 vin 至少一个"],
+      "paramsSchema": {
+        "type": "object",
+        "properties": {
+          "trip_id": {"type": "string", "description": "行程 id，如 T20261205001"},
+          "vin": {"type": "string", "description": "17 位车架号"},
+          "at": {"type": "string", "description": "可选 ISO 时间，只统计该时间之前的事件"}
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "query_nearby_service_area",
+      "description": "按半径与设施条件查询周边服务区/停车区（演示数据集）。",
+      "usage": "需要推荐休息地点、回答「最近服务区/服务区多远」时调用；只读。",
+      "notUsage": "数据集为演示静态数据，不含实时路况/定位，不要声称实时导航结果。",
+      "readOnly": true,
+      "idempotent": true,
+      "allowedBranches": ["silent", "advise_rest", "escalate"],
+      "requires": ["radius_km 可选，默认 20"],
+      "paramsSchema": {
+        "type": "object",
+        "properties": {
+          "vin": {"type": "string", "description": "17 位车架号（用于日志，不参与定位）"},
+          "radius_km": {"type": "number", "minimum": 1, "maximum": 200, "default": 20},
+          "facilities": {
+            "type": "array",
+            "items": {"type": "string", "enum": ["加油", "充电", "餐饮", "卫生间", "停车"]}
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "query_driver_history",
+      "description": "查询司机/车辆最近 N 天的疲劳事件历史统计（次数、等级分布、最大 PERCLOS）。",
+      "usage": "需要评估「最近疲劳是不是变多、历史怎么样」时调用；只读。",
+      "notUsage": "不要用于实时判断当前风险（当前风险由事件流判级）；不要跨司机泄露无关车辆数据。",
+      "readOnly": true,
+      "idempotent": true,
+      "allowedBranches": ["silent", "advise_rest", "escalate"],
+      "requires": ["vin 或 driver_id 至少一个"],
+      "paramsSchema": {
+        "type": "object",
+        "properties": {
+          "vin": {"type": "string", "description": "17 位车架号"},
+          "driver_id": {"type": "string", "description": "司机 id（演示数据中与 vin 二选一）"},
+          "days": {"type": "integer", "minimum": 1, "maximum": 90, "default": 30}
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "send_voice_alert",
+      "description": "向车机下发语音播报告警（写操作；演示环境记录审计不真实播报）。",
+      "usage": "仅处置分支 advise_rest（提醒休息）与 escalate（高危升级告警）可调用；同一事件同一等级只播报一次。",
+      "notUsage": "silent 分支不得调用；不要用于知识回答。",
+      "readOnly": false,
+      "idempotent": true,
+      "allowedBranches": ["advise_rest", "escalate"],
+      "requires": ["vin", "level"],
+      "paramsSchema": {
+        "type": "object",
+        "properties": {
+          "vin": {"type": "string", "description": "17 位车架号"},
+          "level": {"type": "string", "enum": ["medium", "high"]},
+          "content": {"type": "string", "maxLength": 200}
+        },
+        "required": ["vin", "level"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "recommend_rest",
+      "description": "给出休息方案（服务区/停车区/咖啡因暂缓）并记录推荐。",
+      "usage": "仅处置分支 advise_rest 可调用；需给出地点与选项。",
+      "notUsage": "escalate 高危升级时不得只推荐休息而不升级；silent 分支不调用。",
+      "readOnly": false,
+      "idempotent": true,
+      "allowedBranches": ["advise_rest"],
+      "requires": ["vin"],
+      "paramsSchema": {
+        "type": "object",
+        "properties": {
+          "vin": {"type": "string", "description": "17 位车架号"},
+          "location": {"type": "string", "maxLength": 100},
+          "options": {
+            "type": "array",
+            "items": {"type": "string", "enum": ["服务区休息", "停车休息", "咖啡因暂缓"]}
+          }
+        },
+        "required": ["vin"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "notify_emergency_contact",
+      "description": "向紧急联系人发送求援通知（高危写操作，演示环境记录审计不真实发送）。",
+      "usage": "仅处置分支 escalate 可调用；同一事件只通知一次。",
+      "notUsage": "advise_rest/silent 分支禁用（越界抛 TOOL_FORBIDDEN）；不要描述为已接通人工客服。",
+      "readOnly": false,
+      "idempotent": true,
+      "allowedBranches": ["escalate"],
+      "requires": ["vin", "reason"],
+      "paramsSchema": {
+        "type": "object",
+        "properties": {
+          "vin": {"type": "string", "description": "17 位车架号"},
+          "reason": {"type": "string", "minLength": 1, "maxLength": 200},
+          "contact": {"type": "string", "maxLength": 100}
+        },
+        "required": ["vin", "reason"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "save_disposal_record",
+      "description": "保存/更新一条处置记录（分支、动作清单、结果）。",
+      "usage": "处置图 persist 节点调用；也用于人工补录处置结果。同 event_id 幂等。",
+      "notUsage": "不要用它伪造未发生的处置动作。",
+      "readOnly": false,
+      "idempotent": true,
+      "allowedBranches": ["silent", "advise_rest", "escalate"],
+      "requires": ["event_id", "branch"],
+      "paramsSchema": {
+        "type": "object",
+        "properties": {
+          "event_id": {"type": "string", "description": "事件 id"},
+          "branch": {"type": "string", "enum": ["silent", "advise_rest", "escalate"]},
+          "actions": {"type": "array", "items": {"type": "object"}},
+          "outcome": {"type": "string", "maxLength": 200}
+        },
+        "required": ["event_id", "branch"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "generate_trip_report",
+      "description": "生成/刷新某行程的疲劳报告（统计 + 叙事 + 数字校验）。",
+      "usage": "需要「生成这趟报告/报告在哪」时调用；同 trip_id 幂等（覆盖刷新）。",
+      "notUsage": "不要用于编造不存在行程的报告；数值必须来自 SQL 统计。",
+      "readOnly": false,
+      "idempotent": true,
+      "allowedBranches": ["silent", "advise_rest", "escalate"],
+      "requires": ["trip_id"],
+      "paramsSchema": {
+        "type": "object",
+        "properties": {
+          "trip_id": {"type": "string", "description": "行程 id"}
+        },
+        "required": ["trip_id"],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

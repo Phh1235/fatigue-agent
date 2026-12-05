@@ -1,0 +1,164 @@
+{
+  "mode": "offline",
+  "startedAt": "2026-12-05T09:35:21+08:00",
+  "finishedAt": "2026-12-05T09:35:22+08:00",
+  "durationSeconds": 1.4,
+  "goldenTotal": 50,
+  "categoryCounts": {
+    "tool_selection": 20,
+    "param_fill": 10,
+    "report_accuracy": 5,
+    "duplicate_disturbance": 5,
+    "timeout_escalation": 5,
+    "latency": 5
+  },
+  "metrics": {
+    "toolSelectionAccuracy": 1.0,
+    "paramFillAccuracy": 1.0,
+    "reportNumberAccuracy": 1.0,
+    "duplicateDisturbanceRate": 0.0,
+    "timeoutEscalationSuccessRate": 1.0,
+    "latencyP95Ms": 11.3
+  },
+  "targets": {
+    "toolSelectionAccuracy": ">= 0.90",
+    "paramFillAccuracy": ">= 0.85",
+    "reportNumberAccuracy": "== 1.00",
+    "duplicateDisturbanceRate": "== 0",
+    "timeoutEscalationSuccessRate": "== 1.00",
+    "latencyP95Ms": "< 1500"
+  },
+  "details": {
+    "tool_selection": {
+      "total": 20,
+      "passed": 20,
+      "accuracy": 1.0,
+      "failures": []
+    },
+    "param_fill": {
+      "total": 10,
+      "passed": 10,
+      "accuracy": 1.0,
+      "failures": []
+    },
+    "report_accuracy": {
+      "total": 5,
+      "passed": 5,
+      "accuracy": 1.0,
+      "failures": []
+    },
+    "duplicate_disturbance": {
+      "total": 5,
+      "passed": 5,
+      "attempts": 5,
+      "disturbances": 0,
+      "duplicateDisturbanceRate": 0.0,
+      "targetRate": 0.0,
+      "failures": []
+    },
+    "timeout_escalation": {
+      "total": 5,
+      "passed": 5,
+      "successRate": 1.0,
+      "failures": []
+    },
+    "latency": {
+      "total": 5,
+      "samples": 50,
+      "p50Ms": 10.09,
+      "p95Ms": 11.3,
+      "maxMs": 12.59,
+      "targetMs": 1500.0,
+      "passed": true,
+      "failures": []
+    }
+  },
+  "evaluationSummary": {
+    "events": 80,
+    "byRisk": {
+      "high": 12,
+      "medium": 13,
+      "low": 55
+    },
+    "disposals": 80,
+    "byBranch": {
+      "silent": 55,
+      "advise_rest": 9,
+      "escalate": 16
+    },
+    "lateEvents": 0,
+    "latePending": 0,
+    "toolCalls": 153,
+    "toolCounts": {
+      "query_nearby_service_area": 7,
+      "query_driver_history": 5,
+      "query_trip_context": 11,
+      "generate_trip_report": 3,
+      "send_voice_alert": 21,
+      "notify_emergency_contact": 13,
+      "recommend_rest": 9,
+      "save_disposal_record": 84
+    },
+    "llm": {
+      "calls": 0,
+      "errors": 0,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalLatencyMs": 0.0,
+      "mode": "offline",
+      "avgLatencyMs": 0.0
+    },
+    "scheduler": {
+      "enabled": false,
+      "running": false,
+      "timeoutScanSeconds": 5.0,
+      "lateCompensationSeconds": 30.0,
+      "stats": {
+        "timeoutScans": 10,
+        "escalations": 4,
+        "lateCompensated": 0,
+        "lastTimeoutScanAt": "2026-12-05T09:35:22+08:00"
+      }
+    },
+    "bus": {
+      "mode": "memory",
+      "ok": true
+    },
+    "knowledge": 32
+  },
+  "health": {
+    "status": "ok",
+    "db": "ok",
+    "llm": "offline",
+    "version": "1.0.0",
+    "eventBus": "memory",
+    "scheduler": {
+      "enabled": false,
+      "running": false,
+      "timeoutScanSeconds": 5.0,
+      "lateCompensationSeconds": 30.0,
+      "stats": {
+        "timeoutScans": 10,
+        "escalations": 4,
+        "lateCompensated": 0,
+        "lastTimeoutScanAt": "2026-12-05T09:35:22+08:00"
+      }
+    },
+    "tools": 8,
+    "latePending": 0
+  },
+  "llm": {
+    "calls": 0,
+    "errors": 0,
+    "promptTokens": 0,
+    "completionTokens": 0,
+    "totalLatencyMs": 0.0,
+    "mode": "offline",
+    "avgLatencyMs": 0.0
+  },
+  "notes": [
+    "真实应用 + 真实 SQLite：POST /chat、/events、/trips/{id}/report 走完整链路，不是 mock。",
+    "指标只按 golden_set.jsonl 的 50 条用例统计，不代表真实道路场景精度。"
+  ],
+  "tmpDir": "D:\\Miscellaneous\\DSH\\项目\\fatigue-agent\\.eval-tmp\\run-0059775a"
+}

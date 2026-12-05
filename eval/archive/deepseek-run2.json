@@ -1,0 +1,236 @@
+{
+  "mode": "deepseek",
+  "startedAt": "2026-12-05T09:26:55+08:00",
+  "finishedAt": "2026-12-05T09:28:12+08:00",
+  "durationSeconds": 76.54,
+  "goldenTotal": 50,
+  "categoryCounts": {
+    "tool_selection": 20,
+    "param_fill": 10,
+    "report_accuracy": 5,
+    "duplicate_disturbance": 5,
+    "timeout_escalation": 5,
+    "latency": 5
+  },
+  "metrics": {
+    "toolSelectionAccuracy": 0.8,
+    "paramFillAccuracy": 0.9,
+    "reportNumberAccuracy": 1.0,
+    "duplicateDisturbanceRate": 0.0,
+    "timeoutEscalationSuccessRate": 1.0,
+    "latencyP95Ms": 11.08
+  },
+  "targets": {
+    "toolSelectionAccuracy": ">= 0.90",
+    "paramFillAccuracy": ">= 0.85",
+    "reportNumberAccuracy": "== 1.00",
+    "duplicateDisturbanceRate": "== 0",
+    "timeoutEscalationSuccessRate": "== 1.00",
+    "latencyP95Ms": "< 1500"
+  },
+  "details": {
+    "tool_selection": {
+      "total": 20,
+      "passed": 16,
+      "accuracy": 0.8,
+      "failures": [
+        {
+          "id": "ts-03",
+          "message": "这辆车最近的疲劳驾驶记录",
+          "expected": [
+            "query_driver_history",
+            "query_trip_context"
+          ],
+          "actual": [
+            "query_driver_history"
+          ],
+          "intent": "data",
+          "latencyMs": 1831.2
+        },
+        {
+          "id": "ts-15",
+          "message": "这辆车当前服务区在哪",
+          "expected": [
+            "query_nearby_service_area",
+            "query_trip_context"
+          ],
+          "actual": [
+            "query_nearby_service_area"
+          ],
+          "intent": "data",
+          "latencyMs": 1745.6
+        },
+        {
+          "id": "ts-17",
+          "message": "生成报告并提醒驾驶员休息",
+          "expected": [
+            "query_trip_context",
+            "send_voice_alert",
+            "recommend_rest"
+          ],
+          "actual": [
+            "query_trip_context"
+          ],
+          "intent": "write",
+          "latencyMs": 2271.5
+        },
+        {
+          "id": "ts-20",
+          "message": "生成最近一次行程报告",
+          "expected": [
+            "generate_trip_report",
+            "query_driver_history"
+          ],
+          "actual": [
+            "generate_trip_report"
+          ],
+          "intent": "write",
+          "latencyMs": 2006.5
+        }
+      ]
+    },
+    "param_fill": {
+      "total": 10,
+      "passed": 9,
+      "accuracy": 0.9,
+      "failures": [
+        {
+          "id": "pf-10",
+          "message": "帮我提醒并推荐休息点",
+          "details": [
+            "未选择工具 query_nearby_service_area（实际：['recommend_rest', 'send_voice_alert']）"
+          ],
+          "actual": [
+            "recommend_rest",
+            "send_voice_alert"
+          ]
+        }
+      ]
+    },
+    "report_accuracy": {
+      "total": 5,
+      "passed": 5,
+      "accuracy": 1.0,
+      "failures": []
+    },
+    "duplicate_disturbance": {
+      "total": 5,
+      "passed": 4,
+      "attempts": 5,
+      "disturbances": 0,
+      "duplicateDisturbanceRate": 0.0,
+      "targetRate": 0.0,
+      "failures": [
+        {
+          "id": "dd-01",
+          "duplicate": true,
+          "extraPushes": 0
+        }
+      ]
+    },
+    "timeout_escalation": {
+      "total": 5,
+      "passed": 5,
+      "successRate": 1.0,
+      "failures": []
+    },
+    "latency": {
+      "total": 5,
+      "samples": 50,
+      "p50Ms": 9.9,
+      "p95Ms": 11.08,
+      "maxMs": 14.85,
+      "targetMs": 1500.0,
+      "passed": true,
+      "failures": []
+    }
+  },
+  "evaluationSummary": {
+    "events": 80,
+    "byRisk": {
+      "high": 12,
+      "medium": 13,
+      "low": 55
+    },
+    "disposals": 80,
+    "byBranch": {
+      "silent": 55,
+      "advise_rest": 9,
+      "escalate": 16
+    },
+    "lateEvents": 0,
+    "latePending": 0,
+    "toolCalls": 153,
+    "toolCounts": {
+      "query_nearby_service_area": 6,
+      "query_driver_history": 4,
+      "query_trip_context": 9,
+      "generate_trip_report": 3,
+      "send_voice_alert": 24,
+      "notify_emergency_contact": 14,
+      "recommend_rest": 9,
+      "save_disposal_record": 84
+    },
+    "llm": {
+      "calls": 101,
+      "errors": 0,
+      "promptTokens": 75266,
+      "completionTokens": 7956,
+      "totalLatencyMs": 74906.44600000087,
+      "mode": "deepseek",
+      "avgLatencyMs": 741.6
+    },
+    "scheduler": {
+      "enabled": false,
+      "running": false,
+      "timeoutScanSeconds": 5.0,
+      "lateCompensationSeconds": 30.0,
+      "stats": {
+        "timeoutScans": 10,
+        "escalations": 4,
+        "lateCompensated": 0,
+        "lastTimeoutScanAt": "2026-12-05T09:28:11+08:00"
+      }
+    },
+    "bus": {
+      "mode": "memory",
+      "ok": true
+    },
+    "knowledge": 32
+  },
+  "health": {
+    "status": "ok",
+    "db": "ok",
+    "llm": "deepseek",
+    "version": "1.0.0",
+    "eventBus": "memory",
+    "scheduler": {
+      "enabled": false,
+      "running": false,
+      "timeoutScanSeconds": 5.0,
+      "lateCompensationSeconds": 30.0,
+      "stats": {
+        "timeoutScans": 10,
+        "escalations": 4,
+        "lateCompensated": 0,
+        "lastTimeoutScanAt": "2026-12-05T09:28:11+08:00"
+      }
+    },
+    "tools": 8,
+    "latePending": 0
+  },
+  "llm": {
+    "calls": 101,
+    "errors": 0,
+    "promptTokens": 75266,
+    "completionTokens": 7956,
+    "totalLatencyMs": 74906.44600000087,
+    "mode": "deepseek",
+    "avgLatencyMs": 741.6
+  },
+  "notes": [
+    "真实应用 + 真实 SQLite：POST /chat、/events、/trips/{id}/report 走完整链路，不是 mock。",
+    "指标只按 golden_set.jsonl 的 50 条用例统计，不代表真实道路场景精度。"
+  ],
+  "tmpDir": "D:\\Miscellaneous\\DSH\\项目\\fatigue-agent\\.eval-tmp\\run-68880c6a"
+}

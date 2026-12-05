@@ -1,0 +1,75 @@
+# 驾驶疲劳风险处置 Agent —— 单机演示编排（默认无需任何外部依赖）
+#
+# 默认启动（memory 事件总线 + SQLite）：
+#   docker compose up -d --build
+#   curl http://127.0.0.1:8001/health
+#   http://127.0.0.1:8001/demo
+#
+# 可选依赖（生产化路径，未在本机端到端验证，见 deploy/README.md）：
+#   docker compose --profile redis up -d          # Redis Stream 事件总线
+#   docker compose --profile mysql up -d          # MySQL 存储
+#   docker compose --profile redis --profile mysql up -d
+#
+# .env 中的 LLM_ENABLED=true + LLM_API_KEY 可启用真实 DeepSeek；默认关闭。
+services:
+  fatigue-agent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: fatigue-agent:1.0.0
+    container_name: fatigue-agent
+    ports:
+      - "8001:8001"
+    environment:
+      APP_PORT: "8001"
+      DATABASE_URL: ${DATABASE_URL:-sqlite:////app/data/fatigue.db}
+      EVENT_BUS: ${EVENT_BUS:-memory}
+      REDIS_URL: ${REDIS_URL:-}
+      SCHEDULER_ENABLED: ${SCHEDULER_ENABLED:-true}
+      LLM_ENABLED: ${LLM_ENABLED:-false}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://api.deepseek.com}
+      LLM_MODEL: ${LLM_MODEL:-deepseek-chat}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      KNOWLEDGE_DIR: config/knowledge
+      FIXTURE_DIR: data/fixtures
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    volumes:
+      - ./data:/app/data
+      - ./config/knowledge:/app/config/knowledge:ro
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=3)\""]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: fatigue-agent-redis
+    profiles: ["redis"]
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    restart: unless-stopped
+
+  mysql:
+    image: mysql:8.0
+    container_name: fatigue-agent-mysql
+    profiles: ["mysql"]
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root-change-me}
+      MYSQL_DATABASE: fatigue
+      TZ: Asia/Shanghai
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    restart: unless-stopped
+
+volumes:
+  redis-data:
+  mysql-data:

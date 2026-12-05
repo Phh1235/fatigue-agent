@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.env
+data/*.db
+data/test_*.db
+data/*.db-journal
+.pytest-tmp/
+.eval-tmp/
+.tmp/
+pytest-cache-files-*/
+.uv-cache/
+.pip-cache/
+.pytest_cache/
+logs/
+*.log

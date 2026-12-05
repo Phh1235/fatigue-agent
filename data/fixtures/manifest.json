@@ -1,0 +1,34 @@
+[
+  {
+    "scenario": "normal",
+    "frames": 300,
+    "fps": 15,
+    "duration_s": 19.933,
+    "file": "normal.npz",
+    "bytes": 1063957
+  },
+  {
+    "scenario": "blink",
+    "frames": 300,
+    "fps": 15,
+    "duration_s": 19.933,
+    "file": "blink.npz",
+    "bytes": 1063831
+  },
+  {
+    "scenario": "yawn",
+    "frames": 300,
+    "fps": 15,
+    "duration_s": 19.933,
+    "file": "yawn.npz",
+    "bytes": 1063607
+  },
+  {
+    "scenario": "head_down",
+    "frames": 300,
+    "fps": 15,
+    "duration_s": 19.933,
+    "file": "head_down.npz",
+    "bytes": 1063053
+  }
+]

@@ -1,0 +1,18 @@
+# 驾驶疲劳风险处置 Agent —— 运行时依赖（Python >= 3.11）
+# 安装：
+# .venv\Scripts\python.exe -m pip install -i https://mirrors.aliyun.com/pypi/simple/ -r requirements.txt --timeout 60 --retries 3
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.30,<1.0
+pydantic>=2.7,<3.0
+pydantic-settings>=2.3,<3.0
+httpx>=0.27,<1.0
+numpy>=1.26,<3.0
+pyyaml>=6.0,<7.0
+sqlalchemy>=2.0,<3.0
+apscheduler>=3.10,<4.0
+redis>=5.0,<7.0
+python-dateutil>=2.9,<3.0
+langgraph>=1.0,<2.0
+opencv-python-headless>=4.10,<6.0
+pytest>=8.0
+pytest-asyncio>=0.23
