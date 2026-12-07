@@ -6,11 +6,11 @@
 ## 1. 环境与依赖
 
 ```powershell
-# 基础 Python 解释器
-& "D:\Miscellaneous\DSH\项目\_scratch\uv-python\cpython-3.12.14-windows-x86_64-none\python.exe" -m venv .venv
-# 本机中文路径下 venv 自带的 ensurepip 失败，改用 uv 建 venv 并安装依赖：
-& "D:\biancheng\uv\.local\bin\uv.exe" venv --allow-existing .venv --python "<基础解释器>"
-& "D:\biancheng\uv\.local\bin\uv.exe" pip install --python .\.venv\Scripts\python.exe `
+# 基础 Python 解释器（3.12）
+python -m venv .venv
+# 若 venv 自带的 ensurepip 不可用，改用 uv 建 venv 并安装依赖：
+uv venv --allow-existing .venv --python "<基础解释器>"
+uv pip install --python .\.venv\Scripts\python.exe `
     -r requirements.txt --index-url https://mirrors.aliyun.com/pypi/simple/
 ```
 

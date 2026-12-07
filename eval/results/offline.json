@@ -160,5 +160,5 @@
     "真实应用 + 真实 SQLite：POST /chat、/events、/trips/{id}/report 走完整链路，不是 mock。",
     "指标只按 golden_set.jsonl 的 50 条用例统计，不代表真实道路场景精度。"
   ],
-  "tmpDir": "D:\\Miscellaneous\\DSH\\项目\\fatigue-agent\\.eval-tmp\\run-0059775a"
+  "tmpDir": ".eval-tmp\\run-0059775a"
 }

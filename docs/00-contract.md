@@ -1,8 +1,8 @@
 # 驾驶疲劳风险处置 Agent —— 实施契约（唯一事实源 v1.0）
 
-> 上游依据：`D:\Miscellaneous\比赛\Agent改造包\02_驾驶疲劳风险处置Agent\改造提示词.md`、`源文件清单.md`、`源文件`（只读）。
-> 上游事实核对：`D:\Miscellaneous\DSH\项目\_recon\fatigue-source-notes.md`（必读；清单有多处不实，禁止照抄清单结论）。
-> 本文件给 `py-fatigue` 实现 Agent 使用；交付物包括最终 README、验证与技术文档。项目名必须叫「驾驶疲劳风险**处置** Agent」。
+> 上游依据：业务方提供的需求规格书与参考实现（只读，不随本仓库分发）。
+> 上游事实核对：对上游 Android / JNI 源码的静态审查结论；上游清单有多处不实，以源码为准，详见 `docs/03-features.md` 与 README「与上游的关系」。
+> 项目名必须叫「驾驶疲劳风险**处置** Agent」。
 
 ## 0. 一句话目标
 
@@ -59,7 +59,7 @@ fatigue-agent/
   eval/                golden_set.jsonl(50) + run_eval.py + results/ + report.md
   docs/                02-api.md、03-features.md、04-eval.md、05-verification.md
   requirements.txt, requirements-vision.txt(可选), pytest.ini, .env.example,
-  setup-deps.ps1, start.ps1, install-deps.bat, README.md（README 由 Lead 统一风格，py-fatigue 写占位/技术细节）
+  setup-deps.ps1, start.ps1, install-deps.bat, README.md
 ```
 
 ## 3. 事件契约（POST /events）
@@ -246,15 +246,15 @@ START → assess_risk → (条件边 route_by_risk)
 ## 16. 环境与启动
 
 - `.env.example` 全字段默认可跑（offline 模式）：`APP_PORT=8001`、`DATABASE_URL=sqlite:///./data/fatigue.db`、`EVENT_BUS=memory`、`SCHEDULER_ENABLED=true`、`LLM_ENABLED=false`、`LLM_BASE_URL=https://api.deepseek.com`、`LLM_MODEL=deepseek-chat`、`LLM_API_KEY=`、`REDIS_URL=`、`EMBEDDING_ENABLED=false`、`KNOWLEDGE_DIR`、`FIXTURE_DIR`。
-- `setup-deps.ps1`：复制参考实现（`D:\Miscellaneous\DSH\项目\procure-agent\python-agent\setup-deps.ps1`）并改 probe；镜像阿里云；`.venv` 建在项目内，uv/pip 缓存目录在项目内（沙箱限制，uv 用户目录不可写）。requirements：fastapi/uvicorn/pydantic/pydantic-settings/httpx/numpy/pyyaml/sqlalchemy/apscheduler/redis/pytest/pytest-asyncio/python-dateutil；vision 可选：opencv-python-headless/mediapipe（在 `requirements-vision.txt`，安装失败不阻塞主流程）。
+- `setup-deps.ps1`：创建项目内 `.venv` 并安装依赖；镜像阿里云；`.venv` 与 uv/pip 缓存目录均在项目内。requirements：fastapi/uvicorn/pydantic/pydantic-settings/httpx/numpy/pyyaml/sqlalchemy/apscheduler/redis/pytest/pytest-asyncio/python-dateutil；vision 可选：opencv-python-headless/mediapipe（在 `requirements-vision.txt`，安装失败不阻塞主流程）。
 - `start.ps1`：装依赖（幂等）→ 启动 uvicorn :8001 → 等 /health → 打印演示地址；`install-deps.bat` 同参考实现。
-- 开发时 Python 解释器：`D:\Miscellaneous\DSH\项目\_scratch\uv-python\cpython-3.12.14-windows-x86_64-none\python.exe`（或项目 `.venv`，用 setup-deps.ps1 创建）。所有 HTTP 测试用 Python（PowerShell TLS 问题），下载/访问外网由 Lead 协调。
+- 开发时 Python 解释器：项目内 `.venv`（用 setup-deps.ps1 创建）。所有 HTTP 测试用 Python（PowerShell 的 TLS 兼容性问题）。
 
 ## 17. 诚实边界（必须写进 docs）
 
-- 上游 Android App 是 C++/NDK 原生弱疲劳提示（5px 二值闭眼判据+120 帧计数），本项目不是它的移植；上游**有** `myMethod(String)` 每帧回传 "open"/"close"，但无结构化事件、无量化特征、无姿态估计、无处置闭环；清单中「无任何数据回传」不成立，必须按 `_recon/fatigue-source-notes.md` 表述。
+- 上游 Android App 是 C++/NDK 原生弱疲劳提示（5px 二值闭眼判据+120 帧计数），本项目不是它的移植；上游**有** `myMethod(String)` 每帧回传 "open"/"close"，但无结构化事件、无量化特征、无姿态估计、无处置闭环；清单中「无任何数据回传」不成立，必须按源码静态审查结论表述。
 - 未使用 NTHU-DDD 真实视频（体积/版权/时间），用**确定性合成关键点 fixtures**验证特征链路；不得声称达到论文级检测精度，不得出现「YawDD 准确率 95%+」等未测量数字。
-- 不训练检测模型（不引入深度学习推理框架依赖），特征+规则+LLM 编排；项目与业务文档不堆砌底层框架术语、不写未实际使用的技术名。
+- 不训练检测模型（不引入深度学习推理框架依赖），特征+规则+LLM 编排；业务文档不堆砌底层框架术语、不写未实际使用的技术名。
 - MediaPipe 1.3.0 新 API 可用性以实测为准；不可用时回放链路仍完整，文档说明真实视频接入的替换点。
 - LLM 只做路由/措辞/报告叙事，**所有数值来自 SQL/特征计算**；离线规则基线不等于真实模型能力。
 - Redis/MySQL/TimescaleDB 为生产可选组件，本机验证以 SQLite+内存总线为准，Compose 仅供部署参考（未实测要写明）。

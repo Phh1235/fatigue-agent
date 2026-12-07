@@ -549,7 +549,7 @@ def run_offline_or_deepseek(mode: str) -> dict[str, Any]:
             "真实应用 + 真实 SQLite：POST /chat、/events、/trips/{id}/report 走完整链路，不是 mock。",
             "指标只按 golden_set.jsonl 的 50 条用例统计，不代表真实道路场景精度。",
         ],
-        "tmpDir": str(run_dir),
+        "tmpDir": os.path.relpath(run_dir),
     }
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     result_path = RESULTS_DIR / f"{mode}.json"
